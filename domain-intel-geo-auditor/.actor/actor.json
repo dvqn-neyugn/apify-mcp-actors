@@ -1,0 +1,20 @@
+{
+  "actorSpecification": 1,
+  "name": "domain-intel-geo-auditor",
+  "title": "Domain Intelligence, DNS/TLS Security, Tech Stack & AI-Visibility (GEO) Auditor",
+  "description": "Zero-proxy domain enrichment Actor combining DNS/SPF/DMARC, live TLS expiry, HTTP security headers, tech stack fingerprinting, and AI-visibility/GEO signals (robots.txt AI bots, llms.txt, sitemap.xml, JSON-LD).",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "usesStandbyMode": false,
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

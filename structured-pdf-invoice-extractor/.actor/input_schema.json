@@ -1,0 +1,37 @@
+{
+  "title": "Structured PDF & HTML Invoice Extractor Input",
+  "description": "Provide public PDF/HTML invoice URLs, base64-encoded PDFs, or inline HTML/text invoices for deterministic structured extraction and arithmetic verification.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "documentUrls": {
+      "title": "Invoice URLs (PDF or HTML)",
+      "type": "array",
+      "description": "List of HTTP/HTTPS URLs pointing to PDF or HTML invoices.",
+      "editor": "stringList",
+      "default": [],
+      "items": { "type": "string" }
+    },
+    "inlineBase64Pdfs": {
+      "title": "Inline Base64 PDFs",
+      "type": "array",
+      "description": "List of objects { filename, contentBase64 } for private or agent-supplied PDFs without public URLs.",
+      "editor": "json",
+      "default": []
+    },
+    "inlineHtmlDocuments": {
+      "title": "Inline HTML Invoices",
+      "type": "array",
+      "description": "List of objects { filename, html } for email/web HTML receipts and invoices.",
+      "editor": "json",
+      "default": []
+    },
+    "tolerance": {
+      "title": "Arithmetic Reconciliation Tolerance",
+      "type": "number",
+      "description": "Allowed rounding difference when reconciling line items, tax, and grand total.",
+      "default": 0.02,
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "actor-start": {
+      "eventTitle": "Actor Run Start",
+      "eventDescription": "Flat start fee per Actor run.",
+      "eventPriceUsd": 0.001
+    }
+  },
+  {
+    "domain-audited": {
+      "eventTitle": "Domain Enriched & Audited",
+      "eventDescription": "Charged per domain audited for DNS/SPF/DMARC, TLS cert, HTTP headers, tech stack, and AI/GEO readiness.",
+      "eventPriceUsd": 0.008
+    }
+  }
+]

@@ -1,0 +1,160 @@
+[
+  {
+    "domain": "example.com",
+    "status": "ok",
+    "httpError": null,
+    "finalUrl": "https://example.com",
+    "httpStatus": 200,
+    "responseTimeMs": 105,
+    "dns": {
+      "resolver": "cloudflare-doh",
+      "a": [
+        "104.20.23.154",
+        "172.66.147.243"
+      ],
+      "aaaa": [
+        "2606:4700:10::ac42:93f3",
+        "2606:4700:10::6814:179a"
+      ],
+      "mx": [
+        "0 ."
+      ],
+      "ns": [
+        "hera.ns.cloudflare.com.",
+        "elliott.ns.cloudflare.com."
+      ],
+      "hasSpf": true,
+      "spfRecord": "v=spf1 -all",
+      "hasDmarc": true,
+      "dmarcPolicy": "reject",
+      "dmarcRecord": "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s"
+    },
+    "tls": {
+      "valid": true,
+      "protocol": "TLSv1.3",
+      "issuer": "SSL Corporation",
+      "subjectCommonName": "example.com",
+      "notAfter": "Feb 22 23:53:08 2027 GMT",
+      "daysUntilExpiry": 76
+    },
+    "securityHeaders": {
+      "score": 0,
+      "present": {},
+      "missing": [
+        "strict-transport-security",
+        "content-security-policy",
+        "x-content-type-options",
+        "x-frame-options",
+        "referrer-policy",
+        "permissions-policy"
+      ]
+    },
+    "techStack": [
+      "Cloudflare"
+    ],
+    "geoAiVisibility": {
+      "aiReadinessScore": 0,
+      "hasRobotsTxt": false,
+      "hasSitemapXml": false,
+      "hasLlmsTxt": false,
+      "llmsTxtBytes": 0,
+      "aiBotPolicy": {
+        "GPTBot": "unspecified",
+        "OAI-SearchBot": "unspecified",
+        "ClaudeBot": "unspecified",
+        "PerplexityBot": "unspecified",
+        "Google-Extended": "unspecified"
+      },
+      "title": "Example Domain",
+      "hasMetaDescription": false,
+      "canonicalUrl": null,
+      "hasOpenGraph": false,
+      "jsonLdSchemaTypes": []
+    }
+  },
+  {
+    "domain": "cloudflare.com",
+    "status": "ok",
+    "httpError": null,
+    "finalUrl": "https://www.cloudflare.com/",
+    "httpStatus": 200,
+    "responseTimeMs": 845,
+    "dns": {
+      "resolver": "cloudflare-doh",
+      "a": [
+        "104.16.132.229",
+        "104.16.133.229"
+      ],
+      "aaaa": [
+        "2606:4700::6810:84e5",
+        "2606:4700::6810:85e5"
+      ],
+      "mx": [
+        "5 mxa-canary.global.inbound.cf-emailsecurity.net.",
+        "5 mxb-canary.global.inbound.cf-emailsecurity.net.",
+        "10 mxa.global.inbound.cf-emailsecurity.net.",
+        "10 mxb.global.inbound.cf-emailsecurity.net."
+      ],
+      "ns": [
+        "ns3.cloudflare.com.",
+        "ns4.cloudflare.com.",
+        "ns5.cloudflare.com.",
+        "ns6.cloudflare.com.",
+        "ns7.cloudflare.com."
+      ],
+      "hasSpf": true,
+      "spfRecord": "v=spf1 ip4:199.15.212.0/22 ip4:173.245.48.0/20 include:_spf.google.com include:spf1.mcsv.net include:spf.mandrillapp.com include:mail.zendesk.com include:stspg-customer.com include:_spf.salesforce.com -all",
+      "hasDmarc": true,
+      "dmarcPolicy": "reject",
+      "dmarcRecord": "v=DMARC1; p=reject; sp=reject; adkim=r; aspf=r; pct=100; rua=mailto:a1c47f179bc04efd8ee4dcd4d85dfc65@dmarc-reports.cloudflare.net,mailto:rua@cloudflare.com"
+    },
+    "tls": {
+      "valid": true,
+      "protocol": "TLSv1.3",
+      "issuer": "Google Trust Services",
+      "subjectCommonName": "cloudflare.com",
+      "notAfter": "Feb  1 23:47:08 2027 GMT",
+      "daysUntilExpiry": 55
+    },
+    "securityHeaders": {
+      "score": 100,
+      "present": {
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://static-staging.cloudflareinsights.com https://challenges.cloudflare.com https://*.onetrust.com https://cdn.cookielaw.org https://ot.www.cloudflare.com https://www.googletagmanager.com https://tagmanager.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://adservice.google.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://platform.twitter.com https://static.ads-twitter.com https://scripts.demandbase.com https://tag.demandbase.com https://*.6sc.co https://*.qualified.com https://snap.licdn.com https://bat.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.doubleclick.net https://www.googleadservices.com https://translate.googleapis.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://ads-twitter.com https://analytics.twitter.com https://*.twimg.com https://api.demandbase.com https://scripts.demandbase.com https://tag.demandbase.com https://tag-logger.demandbase.com https://api.company-target.com https://*.6sc.co https://epsilon.6sense.com https://*.qualified.com https://*.ads.linkedin.com https://www.linkedin.com https://bat.bing.com https: wss://*.qualified.com wss://*.registrar.cloudflare.com; frame-src https://*.adsrvr.org https://*.cloudflare.com https://*.videodelivery.net https://*.cloudflarestream.com https://www.googletagmanager.com https://*.qualified.com https://td.doubleclick.net https://bid.g.doubleclick.net https://9309168.fls.doubleclick.net https://9973066.fls.doubleclick.net https://s.company-target.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; child-src 'self' blob:; upgrade-insecure-requests",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "geolocation=(), camera=(), microphone=()"
+      },
+      "missing": []
+    },
+    "techStack": [
+      "Cloudflare",
+      "Astro",
+      "Google Analytics / GTM"
+    ],
+    "geoAiVisibility": {
+      "aiReadinessScore": 100,
+      "hasRobotsTxt": true,
+      "hasSitemapXml": true,
+      "hasLlmsTxt": true,
+      "llmsTxtBytes": 17173,
+      "aiBotPolicy": {
+        "GPTBot": "allowed",
+        "OAI-SearchBot": "allowed",
+        "ClaudeBot": "allowed",
+        "PerplexityBot": "allowed",
+        "Google-Extended": "allowed"
+      },
+      "title": "Cloudflare: Build for the agent era",
+      "hasMetaDescription": true,
+      "canonicalUrl": "https://www.cloudflare.com/",
+      "hasOpenGraph": true,
+      "jsonLdSchemaTypes": [
+        "Organization",
+        "WebSite",
+        "WebPage"
+      ]
+    }
+  }
+]

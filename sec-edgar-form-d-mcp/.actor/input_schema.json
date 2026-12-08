@@ -1,0 +1,65 @@
+{
+  "title": "SEC EDGAR Form D Intelligence Input",
+  "description": "Query official SEC EDGAR Form D & Form D/A filings by date range, keyword, state, or minimum raised amount. Zero proxies required.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "startDate": {
+      "title": "Start Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Start filing date (inclusive), e.g. 2026-12-01.",
+      "editor": "textfield",
+      "prefill": "2026-12-01"
+    },
+    "endDate": {
+      "title": "End Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "End filing date (inclusive), e.g. 2026-12-08.",
+      "editor": "textfield",
+      "prefill": "2026-12-08"
+    },
+    "query": {
+      "title": "Keyword / Company / Industry Query",
+      "type": "string",
+      "description": "Optional full-text query passed to SEC EFTS (e.g., AI, Biotechnology, SaaS).",
+      "editor": "textfield",
+      "default": ""
+    },
+    "forms": {
+      "title": "Form Types",
+      "type": "array",
+      "description": "SEC Form D types to include.",
+      "editor": "stringList",
+      "default": ["D", "D/A"],
+      "items": { "type": "string" }
+    },
+    "maxFilings": {
+      "title": "Max Filings to Parse",
+      "type": "integer",
+      "description": "Maximum number of XML filings to fetch and parse (1-200).",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 200
+    },
+    "minAmountSoldUsd": {
+      "title": "Minimum Amount Sold (USD)",
+      "type": "number",
+      "description": "Optional filter to keep only filings with totalAmountSold >= this value.",
+      "default": 0,
+      "minimum": 0
+    },
+    "excludePooledFunds": {
+      "title": "Exclude Pooled Investment Funds (Startups Only)",
+      "type": "boolean",
+      "description": "When enabled, filters out Venture/Hedge/PE pooled investment funds to isolate operating startups.",
+      "default": false
+    },
+    "secUserAgent": {
+      "title": "Custom SEC User-Agent (Optional)",
+      "type": "string",
+      "description": "SEC EDGAR fair-access identifier (AppName/Version contact@email.com).",
+      "editor": "textfield",
+      "default": "SecEdgarFormDMCP/1.0 (apify-actor@example.com)"
+    }
+  }
+}

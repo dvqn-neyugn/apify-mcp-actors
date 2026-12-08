@@ -1,0 +1,47 @@
+{
+  "source": "sample_invoice.pdf",
+  "documentType": "pdf",
+  "status": "ok",
+  "invoiceNumber": "INV-2026-0842",
+  "issueDate": "2026-12-01",
+  "dueDate": "2026-12-15",
+  "vendorName": "CloudScale Engineering LLC",
+  "billTo": "Pacific Retail Corp",
+  "currency": "USD",
+  "lineItems": [
+    {
+      "description": "Resilient Web Scraper Pipeline",
+      "quantity": 1.0,
+      "unitPrice": 350.0,
+      "lineTotal": 350.0
+    },
+    {
+      "description": "Supabase RLS Hardening Sprint",
+      "quantity": 2.0,
+      "unitPrice": 240.0,
+      "lineTotal": 480.0
+    },
+    {
+      "description": "n8n Webhook Idempotency Bridge",
+      "quantity": 1.0,
+      "unitPrice": 210.0,
+      "lineTotal": 210.0
+    }
+  ],
+  "subtotal": 1040.0,
+  "taxAmount": 104.0,
+  "discountAmount": 40.0,
+  "grandTotal": 1104.0,
+  "reconciliation": {
+    "isBalanced": true,
+    "computedLineItemsSum": 1040.0,
+    "expectedGrandTotal": 1104.0,
+    "discrepancyAmount": 0.0,
+    "lineItemsMatchSubtotal": true,
+    "totalsMatch": true,
+    "tolerance": 0.02,
+    "warnings": []
+  },
+  "pageCount": 1,
+  "needsOcr": false
+}

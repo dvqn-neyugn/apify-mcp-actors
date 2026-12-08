@@ -1,0 +1,205 @@
+{
+  "totalMatchingInEdgar": 399,
+  "returnedCount": 3,
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-08",
+  "filings": [
+    {
+      "accessionNumber": "0002167786-26-000002",
+      "cik": "0002167786",
+      "formType": "D/A",
+      "schemaVersion": "X0708",
+      "fileDate": "2026-12-07",
+      "entityName": "avra SPV VII LP",
+      "entityType": "Limited Partnership",
+      "jurisdictionOfInc": "DELAWARE",
+      "yearOfInc": 2026,
+      "withinFiveYears": true,
+      "overFiveYears": null,
+      "street1": "228 LORTON AVENUE",
+      "city": "BURLINGAME",
+      "stateOrCountry": "CA",
+      "zipCode": "94010",
+      "phone": "617-459-7859",
+      "industryGroup": "Pooled Investment Fund",
+      "investmentFundType": "Venture Capital Fund",
+      "is40Act": false,
+      "revenueRange": "Not Applicable",
+      "federalExemptions": [
+        "06b",
+        "3C",
+        "3C.7"
+      ],
+      "isAmendment": true,
+      "dateOfFirstSale": null,
+      "firstSaleYetToOccur": true,
+      "securitiesOffered": [
+        "PooledInvestmentFund"
+      ],
+      "totalOfferingAmountUsd": 39000000.0,
+      "isIndefiniteOffering": false,
+      "totalAmountSoldUsd": 0.0,
+      "totalRemainingUsd": 39000000.0,
+      "isRemainingIndefinite": false,
+      "minimumInvestmentUsd": 0.0,
+      "totalInvestors": 0,
+      "hasNonAccreditedInvestors": false,
+      "executives": [
+        {
+          "name": "Anu Hariharan",
+          "relationships": [
+            "Executive Officer"
+          ],
+          "city": "BURLINGAME",
+          "stateOrCountry": "CA"
+        }
+      ],
+      "xmlUrl": "https://www.sec.gov/Archives/edgar/data/2167786/000216778626000002/primary_doc.xml"
+    },
+    {
+      "accessionNumber": "0002163842-26-000002",
+      "cik": "0002163842",
+      "formType": "D/A",
+      "schemaVersion": "X0708",
+      "fileDate": "2026-12-07",
+      "entityName": "TSE SPV3 a series of Allocations 2026 Master, LLC",
+      "entityType": "Limited Liability Company",
+      "jurisdictionOfInc": "DELAWARE",
+      "yearOfInc": 2026,
+      "withinFiveYears": true,
+      "overFiveYears": null,
+      "street1": "2269 Chestnut Street",
+      "city": "San Francisco",
+      "stateOrCountry": "CA",
+      "zipCode": "94123",
+      "phone": "8024440039",
+      "industryGroup": "Pooled Investment Fund",
+      "investmentFundType": "Other Investment Fund",
+      "is40Act": false,
+      "revenueRange": null,
+      "federalExemptions": [
+        "06b",
+        "3C",
+        "3C.1"
+      ],
+      "isAmendment": true,
+      "dateOfFirstSale": "2026-11-09",
+      "firstSaleYetToOccur": false,
+      "securitiesOffered": [
+        "PooledInvestmentFund"
+      ],
+      "totalOfferingAmountUsd": 1000000.0,
+      "isIndefiniteOffering": false,
+      "totalAmountSoldUsd": 1000000.0,
+      "totalRemainingUsd": 0.0,
+      "isRemainingIndefinite": false,
+      "minimumInvestmentUsd": 50000.0,
+      "totalInvestors": 8,
+      "hasNonAccreditedInvestors": false,
+      "executives": [
+        {
+          "name": "LLC TSE Fund Management,",
+          "relationships": [
+            "Director"
+          ],
+          "city": "San Francisco",
+          "stateOrCountry": "CA"
+        },
+        {
+          "name": "LLC Allocations Fund Administration,",
+          "relationships": [
+            "Executive Officer"
+          ],
+          "city": "Miami",
+          "stateOrCountry": "FL"
+        },
+        {
+          "name": "Richard Thoms",
+          "relationships": [
+            "Executive Officer"
+          ],
+          "city": "Miami",
+          "stateOrCountry": "FL"
+        }
+      ],
+      "xmlUrl": "https://www.sec.gov/Archives/edgar/data/2163842/000216384226000002/primary_doc.xml"
+    },
+    {
+      "accessionNumber": "0002161512-26-000002",
+      "cik": "0002161512",
+      "formType": "D/A",
+      "schemaVersion": "X0708",
+      "fileDate": "2026-12-07",
+      "entityName": "Kestrel Defense Systems Inc.",
+      "entityType": "Corporation",
+      "jurisdictionOfInc": "DELAWARE",
+      "yearOfInc": 2026,
+      "withinFiveYears": true,
+      "overFiveYears": null,
+      "street1": "1150 CALLENS RD",
+      "city": "VENTURA",
+      "stateOrCountry": "CA",
+      "zipCode": "93003",
+      "phone": "8056075005",
+      "industryGroup": "Other Technology",
+      "investmentFundType": null,
+      "is40Act": null,
+      "revenueRange": "No Revenues",
+      "federalExemptions": [
+        "06b"
+      ],
+      "isAmendment": true,
+      "dateOfFirstSale": "2026-11-02",
+      "firstSaleYetToOccur": false,
+      "securitiesOffered": [
+        "Other"
+      ],
+      "totalOfferingAmountUsd": 120000.0,
+      "isIndefiniteOffering": false,
+      "totalAmountSoldUsd": 100000.0,
+      "totalRemainingUsd": 20000.0,
+      "isRemainingIndefinite": false,
+      "minimumInvestmentUsd": 0.0,
+      "totalInvestors": 4,
+      "hasNonAccreditedInvestors": false,
+      "executives": [
+        {
+          "name": "Aidan Moran",
+          "relationships": [
+            "Executive Officer",
+            "Director"
+          ],
+          "city": "Ventura",
+          "stateOrCountry": "CA"
+        },
+        {
+          "name": "Matthew Hantke",
+          "relationships": [
+            "Executive Officer",
+            "Director"
+          ],
+          "city": "Ventura",
+          "stateOrCountry": "CA"
+        },
+        {
+          "name": "Gary Jennings",
+          "relationships": [
+            "Director"
+          ],
+          "city": "Ventura",
+          "stateOrCountry": "CA"
+        },
+        {
+          "name": "Owen Caldwell",
+          "relationships": [
+            "Executive Officer"
+          ],
+          "city": "Ventura",
+          "stateOrCountry": "CA"
+        }
+      ],
+      "xmlUrl": "https://www.sec.gov/Archives/edgar/data/2161512/000216151226000002/primary_doc.xml"
+    }
+  ],
+  "errors": []
+}

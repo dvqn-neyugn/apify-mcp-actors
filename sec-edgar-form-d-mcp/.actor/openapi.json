@@ -1,0 +1,41 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SEC EDGAR Form D MCP & REST API",
+    "version": "1.0.0",
+    "description": "Standby Actor HTTP and Model Context Protocol (MCP) server for official SEC EDGAR Form D startup funding filings."
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Health & Apify Standby Readiness Probe",
+        "responses": {
+          "200": { "description": "Server ready" }
+        }
+      }
+    },
+    "/filings": {
+      "get": {
+        "summary": "Search and parse live SEC EDGAR Form D filings",
+        "parameters": [
+          { "name": "startDate", "in": "query", "schema": { "type": "string" } },
+          { "name": "endDate", "in": "query", "schema": { "type": "string" } },
+          { "name": "query", "in": "query", "schema": { "type": "string" } },
+          { "name": "maxFilings", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "excludePooledFunds", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": {
+          "200": { "description": "Parsed Form D filing list" }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "summary": "MCP JSON-RPC 2.0 endpoint (initialize, tools/list, tools/call)",
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 response" }
+        }
+      }
+    }
+  }
+}

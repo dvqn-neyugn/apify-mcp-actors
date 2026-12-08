@@ -1,0 +1,56 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "source": { "type": "string" },
+      "documentType": { "type": "string" },
+      "status": { "type": "string" },
+      "invoiceNumber": { "type": ["string", "null"] },
+      "issueDate": { "type": ["string", "null"] },
+      "dueDate": { "type": ["string", "null"] },
+      "vendorName": { "type": ["string", "null"] },
+      "billTo": { "type": ["string", "null"] },
+      "currency": { "type": "string" },
+      "lineItems": { "type": "array", "items": { "type": "object" } },
+      "subtotal": { "type": ["number", "null"] },
+      "taxAmount": { "type": ["number", "null"] },
+      "discountAmount": { "type": ["number", "null"] },
+      "grandTotal": { "type": ["number", "null"] },
+      "reconciliation": { "type": "object" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Extracted Invoices & Reconciliation",
+      "transformation": {
+        "fields": [
+          "source",
+          "invoiceNumber",
+          "vendorName",
+          "issueDate",
+          "currency",
+          "subtotal",
+          "taxAmount",
+          "grandTotal",
+          "reconciliation"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "invoiceNumber": { "label": "Invoice #", "format": "text" },
+          "vendorName": { "label": "Vendor", "format": "text" },
+          "issueDate": { "label": "Date", "format": "text" },
+          "currency": { "label": "CCY", "format": "text" },
+          "subtotal": { "label": "Subtotal", "format": "number" },
+          "taxAmount": { "label": "Tax", "format": "number" },
+          "grandTotal": { "label": "Total", "format": "number" },
+          "reconciliation": { "label": "Reconciliation", "format": "object" }
+        }
+      }
+    }
+  }
+}

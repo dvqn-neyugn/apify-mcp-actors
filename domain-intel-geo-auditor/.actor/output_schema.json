@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Domain Intelligence Output",
+  "properties": {
+    "audits": {
+      "type": "string",
+      "title": "Domain Audits Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

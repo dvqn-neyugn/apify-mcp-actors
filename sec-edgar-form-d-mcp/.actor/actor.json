@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "name": "sec-edgar-form-d-mcp",
+  "title": "SEC EDGAR Form D Startup Funding & Private Placement Intelligence (MCP + Batch)",
+  "description": "Zero-proxy SEC EDGAR Form D / Form D-A scraper and Standby MCP Server. Extracts exact funding amounts, issuer details, executives, industry groups, and investor counts directly from official SEC XML filings.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "webServerSchema": "./openapi.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Extracted Invoices Output",
+  "properties": {
+    "invoices": {
+      "type": "string",
+      "title": "Structured Invoices Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "accessionNumber": { "type": "string" },
+      "cik": { "type": "string" },
+      "formType": { "type": "string" },
+      "fileDate": { "type": "string" },
+      "entityName": { "type": "string" },
+      "entityType": { "type": "string" },
+      "jurisdictionOfInc": { "type": "string" },
+      "city": { "type": "string" },
+      "stateOrCountry": { "type": "string" },
+      "industryGroup": { "type": "string" },
+      "investmentFundType": { "type": ["string", "null"] },
+      "isAmendment": { "type": "boolean" },
+      "totalOfferingAmountUsd": { "type": ["number", "null"] },
+      "isIndefiniteOffering": { "type": "boolean" },
+      "totalAmountSoldUsd": { "type": ["number", "null"] },
+      "totalRemainingUsd": { "type": ["number", "null"] },
+      "totalInvestors": { "type": ["integer", "null"] },
+      "minimumInvestmentUsd": { "type": ["number", "null"] },
+      "federalExemptions": { "type": "array", "items": { "type": "string" } },
+      "executives": { "type": "array", "items": { "type": "object" } },
+      "xmlUrl": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Startup Funding Overview",
+      "transformation": {
+        "fields": [
+          "fileDate",
+          "entityName",
+          "industryGroup",
+          "totalAmountSoldUsd",
+          "totalOfferingAmountUsd",
+          "totalInvestors",
+          "city",
+          "stateOrCountry",
+          "xmlUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "fileDate": { "label": "Filed", "format": "text" },
+          "entityName": { "label": "Company", "format": "text" },
+          "industryGroup": { "label": "Industry", "format": "text" },
+          "totalAmountSoldUsd": { "label": "Sold (USD)", "format": "number" },
+          "totalOfferingAmountUsd": { "label": "Offering (USD)", "format": "number" },
+          "totalInvestors": { "label": "Investors", "format": "number" },
+          "city": { "label": "City", "format": "text" },
+          "stateOrCountry": { "label": "State", "format": "text" },
+          "xmlUrl": { "label": "SEC XML", "format": "link" }
+        }
+      }
+    }
+  }
+}

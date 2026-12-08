@@ -1,0 +1,23 @@
+[
+  {
+    "actor-start": {
+      "eventTitle": "Actor Run Start",
+      "eventDescription": "Flat start fee per batch Actor invocation.",
+      "eventPriceUsd": 0.001
+    }
+  },
+  {
+    "filing-parsed": {
+      "eventTitle": "SEC Form D Filing Parsed",
+      "eventDescription": "Charged per official SEC EDGAR primary_doc.xml Form D/D-A filing parsed and returned.",
+      "eventPriceUsd": 0.005
+    }
+  },
+  {
+    "mcp-tool-call": {
+      "eventTitle": "MCP Tool Call (Standby Mode)",
+      "eventDescription": "Charged per Model Context Protocol (MCP) JSON-RPC tool invocation in Standby Server mode.",
+      "eventPriceUsd": 0.002
+    }
+  }
+]

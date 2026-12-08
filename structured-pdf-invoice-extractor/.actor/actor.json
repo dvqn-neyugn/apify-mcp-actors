@@ -1,0 +1,20 @@
+{
+  "actorSpecification": 1,
+  "name": "structured-pdf-invoice-extractor",
+  "title": "Structured PDF & HTML Invoice Extractor with Arithmetic Reconciliation",
+  "description": "Zero-proxy, deterministic PDF and HTML invoice extraction Actor. Extracts vendor, dates, currency, line items, tax, and totals with automated subtotal/tax/total arithmetic reconciliation.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "usesStandbyMode": false,
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

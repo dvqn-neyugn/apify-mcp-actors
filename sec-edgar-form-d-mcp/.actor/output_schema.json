@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SEC EDGAR Form D Output",
+  "properties": {
+    "filings": {
+      "type": "string",
+      "title": "Parsed Form D Filings Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

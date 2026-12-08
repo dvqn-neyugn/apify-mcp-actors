@@ -1,0 +1,35 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string" },
+      "finalUrl": { "type": ["string", "null"] },
+      "httpStatus": { "type": ["integer", "null"] },
+      "dns": { "type": "object" },
+      "tls": { "type": "object" },
+      "securityHeaders": { "type": "object" },
+      "techStack": { "type": "array", "items": { "type": "string" } },
+      "geoAiVisibility": { "type": "object" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Domain Intelligence Summary",
+      "transformation": {
+        "fields": ["domain", "httpStatus", "techStack", "securityHeaders", "geoAiVisibility"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "httpStatus": { "label": "HTTP", "format": "number" },
+          "techStack": { "label": "Tech Stack", "format": "array" },
+          "securityHeaders": { "label": "Security Headers", "format": "object" },
+          "geoAiVisibility": { "label": "AI / GEO", "format": "object" }
+        }
+      }
+    }
+  }
+}

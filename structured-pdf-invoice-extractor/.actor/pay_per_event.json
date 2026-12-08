@@ -1,0 +1,16 @@
+[
+  {
+    "actor-start": {
+      "eventTitle": "Actor Run Start",
+      "eventDescription": "Flat start fee per Actor run.",
+      "eventPriceUsd": 0.001
+    }
+  },
+  {
+    "invoice-extracted": {
+      "eventTitle": "Structured Invoice Extracted & Reconciled",
+      "eventDescription": "Charged per PDF or HTML invoice parsed into structured JSON with arithmetic verification.",
+      "eventPriceUsd": 0.01
+    }
+  }
+]

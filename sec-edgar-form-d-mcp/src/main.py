@@ -32,7 +32,7 @@ async def run_batch_actor(actor_input: dict[str, Any], charge_fn: Any = None, pu
         end_date=actor_input.get("endDate"),
         query=str(actor_input.get("query", "")),
         forms=actor_input.get("forms") or ["D", "D/A"],
-        max_filings=int(actor_input.get("maxFilings", 10)),
+        max_filings=int(actor_input.get("maxFilings", actor_input.get("maxResults", 10))),
         min_amount_sold_usd=float(actor_input.get("minAmountSoldUsd", 0.0)),
         exclude_pooled_funds=bool(actor_input.get("excludePooledFunds", False)),
     )

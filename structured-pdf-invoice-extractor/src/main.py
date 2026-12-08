@@ -89,24 +89,38 @@ async def process_invoices(
                 except Exception as exc:  # noqa: BLE001
                     await _emit({"source": url, "status": "error", "error": str(exc)}, billable=False)
 
-    # 2. Inline base64 PDFs
-    for entry in actor_input.get("inlineBase64Pdfs") or []:
+    # 2. Inline base64 PDFs (accept either {"filename", "contentBase64"} dict or bare base64 string)
+    for idx, entry in enumerate(actor_input.get("inlineBase64Pdfs") or [], start=1):
         if limit_reached:
             break
-        fname = str(entry.get("filename") or "inline.pdf")
+        if isinstance(entry, str):
+            fname, b64_content = f"inline-{idx}.pdf", entry
+        elif isinstance(entry, dict):
+            fname = str(entry.get("filename") or f"inline-{idx}.pdf")
+            b64_content = str(entry.get("contentBase64") or "")
+        else:
+            await _emit({"source": f"inline-{idx}.pdf", "status": "error", "error": "Invalid inlineBase64Pdfs item type"}, billable=False)
+            continue
         try:
-            rec = extract_invoice_from_base64_pdf(str(entry["contentBase64"]), source=fname, tolerance=tolerance)
+            rec = extract_invoice_from_base64_pdf(b64_content, source=fname, tolerance=tolerance)
             await _emit(rec, billable=(rec.get("status") == "ok"))
         except Exception as exc:  # noqa: BLE001
             await _emit({"source": fname, "status": "error", "error": str(exc)}, billable=False)
 
-    # 3. Inline HTML invoices
-    for entry in actor_input.get("inlineHtmlDocuments") or []:
+    # 3. Inline HTML invoices (accept either {"filename", "html"} dict or bare HTML string)
+    for idx, entry in enumerate(actor_input.get("inlineHtmlDocuments") or [], start=1):
         if limit_reached:
             break
-        fname = str(entry.get("filename") or "inline.html")
+        if isinstance(entry, str):
+            fname, html_content = f"inline-{idx}.html", entry
+        elif isinstance(entry, dict):
+            fname = str(entry.get("filename") or f"inline-{idx}.html")
+            html_content = str(entry.get("html") or "")
+        else:
+            await _emit({"source": f"inline-{idx}.html", "status": "error", "error": "Invalid inlineHtmlDocuments item type"}, billable=False)
+            continue
         try:
-            rec = extract_invoice_from_html(str(entry["html"]), source=fname, tolerance=tolerance)
+            rec = extract_invoice_from_html(html_content, source=fname, tolerance=tolerance)
             await _emit(rec, billable=(rec.get("status") == "ok"))
         except Exception as exc:  # noqa: BLE001
             await _emit({"source": fname, "status": "error", "error": str(exc)}, billable=False)

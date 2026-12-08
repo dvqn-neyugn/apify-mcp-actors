@@ -59,7 +59,7 @@
       "type": "string",
       "description": "SEC EDGAR fair-access identifier (AppName/Version contact@email.com).",
       "editor": "textfield",
-      "default": "SecEdgarFormDMCP/1.0 (apify-actor@example.com)"
+      "default": "SecEdgarFormDMCP/1.0 (neyugn.q@proton.me)"
     }
   }
 }

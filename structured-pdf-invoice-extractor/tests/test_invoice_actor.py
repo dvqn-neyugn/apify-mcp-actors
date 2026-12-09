@@ -216,3 +216,18 @@ def test_scanned_empty_pdf_and_ssrf_urls_are_not_billed() -> None:
     # None of these should trigger invoice-extracted billing
     assert charged == [("actor-start", 1)]
 
+
+def test_invoice_number_heading_does_not_match_word_invoice() -> None:
+    html = (
+        "<html><body><h1>Invoice INV-2026-1001</h1>"
+        "<p>Vendor: Acme Cloud LLC</p>"
+        "<p>Subtotal: $500.00</p><p>Tax: $50.00</p><p>Total: $550.00</p></body></html>"
+    )
+    res = extract_invoice_from_html(html, source="heading.html")
+    assert res["invoiceNumber"] == "INV-2026-1001"
+    assert res["reconciliation"]["isBalanced"] is True
+
+    # Heading with only the word "Invoice" and no number must return None, never "oice"
+    no_num = extract_invoice_from_html("<html><body><h1>Invoice</h1><p>Total: $10.00</p></body></html>")
+    assert no_num["invoiceNumber"] is None
+

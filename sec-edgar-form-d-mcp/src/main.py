@@ -1,23 +1,17 @@
-"""Apify Actor entrypoint supporting both Batch Dataset runs and Standby MCP Server mode."""
+"""Apify Actor entrypoint supporting Batch Dataset runs, Standby HTTP MCP, and stdio MCP modes."""
 
 from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import sys
 from pathlib import Path
 from typing import Any
 
-import uvicorn
-
 from .edgar_client import DEFAULT_SEC_USER_AGENT, SecEdgarClient
-from .mcp_server import create_mcp_app
-
-try:
-    from apify import Actor  # type: ignore[import-not-found]
-except ImportError:  # Local offline execution without Apify SDK installed
-    Actor = None
+from .mcp_server import create_mcp_app, dispatch_mcp_message, parse_error_response
 
 
 async def run_batch_actor(actor_input: dict[str, Any], charge_fn: Any = None, push_fn: Any = None) -> dict[str, Any]:
@@ -48,7 +42,72 @@ async def run_batch_actor(actor_input: dict[str, Any], charge_fn: Any = None, pu
     return result
 
 
+async def run_stdio_server(client: SecEdgarClient | None = None) -> None:
+    """Run newline-delimited JSON-RPC 2.0 MCP server over stdin/stdout with strict stdout purity.
+
+    All diagnostics are routed strictly to ``sys.stderr`` so ``sys.stdout`` emits ONLY
+    valid JSON-RPC 2.0 response frames (one JSON object per line).
+    """
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    logging.basicConfig(
+        stream=sys.stderr,
+        level=logging.WARNING,
+        format="%(levelname)s %(name)s: %(message)s",
+        force=True,
+    )
+    logger = logging.getLogger("sec_edgar_mcp.stdio")
+    edgar = client or SecEdgarClient(user_agent=os.getenv("SEC_USER_AGENT") or DEFAULT_SEC_USER_AGENT)
+
+    while True:
+        raw_line = await asyncio.to_thread(sys.stdin.readline)
+        if raw_line == "":
+            break
+
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        try:
+            body = json.loads(line)
+        except json.JSONDecodeError:
+            sys.stdout.write(json.dumps(parse_error_response(), separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+            continue
+
+        try:
+            response, _status = await dispatch_mcp_message(body, edgar=edgar)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("Unhandled error dispatching MCP message: %s", exc)
+            req_id = body.get("id") if isinstance(body, dict) else None
+            response = {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32603, "message": "Internal server error"},
+            }
+
+        if response is not None:
+            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+
+
 async def main() -> None:
+    is_stdio = "--stdio" in sys.argv or os.getenv("MCP_TRANSPORT", "").strip().lower() == "stdio"
+    if is_stdio:
+        # Bypass Apify Actor SDK completely so stdout remains 100% pure JSON-RPC 2.0
+        await run_stdio_server()
+        return
+
+    import uvicorn
+
+    try:
+        from apify import Actor  # type: ignore[import-not-found]
+    except ImportError:  # Local offline execution without Apify SDK installed
+        Actor = None
+
     is_standby = os.getenv("APIFY_META_ORIGIN") == "STANDBY" or "--standby" in sys.argv
     port = int(os.getenv("ACTOR_STANDBY_PORT", os.getenv("APIFY_CONTAINER_PORT", "8080")))
 

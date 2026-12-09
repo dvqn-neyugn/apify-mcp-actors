@@ -165,7 +165,8 @@ def extract_invoice_from_text(
     invoice_number = _extract_first(
         [
             r"Invoice\s*(?:Number|No\.?|#)\s*[:#-]?\s*([A-Z0-9][A-Z0-9\-/_]{2,32})",
-            r"\bINV[-_# ]?([A-Z0-9\-]{3,24})\b",
+            r"\bInvoice\s+(?=[A-Z0-9\-/_]*\d)([A-Z0-9][A-Z0-9\-/_]{2,32})\b",
+            r"\b(INV[-_#][A-Z0-9\-]{2,24})\b",
         ],
         normalized,
     )

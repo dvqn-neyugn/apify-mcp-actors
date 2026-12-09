@@ -186,3 +186,173 @@ def test_live_sec_edgar_fetch_and_save_sample() -> None:
     out_path = ACTOR_ROOT / "sample_output" / "live_form_d_sample.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+
+def test_mcp_http_resources_prompts_and_tool_annotations() -> None:
+    app = create_mcp_app()
+    client = TestClient(app)
+
+    r_init = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert r_init.status_code == 200
+    caps = r_init.json()["result"]["capabilities"]
+    assert "tools" in caps and "resources" in caps and "prompts" in caps
+
+    r_tools = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    tools = r_tools.json()["result"]["tools"]
+    assert len(tools) == 2
+    for tool in tools:
+        ann = tool["annotations"]
+        assert ann == {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        }
+        for prop_name, prop_def in tool["inputSchema"]["properties"].items():
+            assert prop_def.get("description"), f"Missing description on {tool['name']}.{prop_name}"
+
+    r_res = client.post("/mcp", json={"jsonrpc": "2.0", "id": 3, "method": "resources/list"})
+    assert r_res.status_code == 200
+    assert r_res.json()["result"] == {"resources": []}
+
+    r_res_tpl = client.post("/mcp", json={"jsonrpc": "2.0", "id": 31, "method": "resources/templates/list"})
+    assert r_res_tpl.status_code == 200
+    assert r_res_tpl.json()["result"] == {"resourceTemplates": []}
+
+    r_prompts = client.post("/mcp", json={"jsonrpc": "2.0", "id": 4, "method": "prompts/list"})
+    assert r_prompts.status_code == 200
+    assert r_prompts.json()["result"] == {"prompts": []}
+
+    # Protocol version negotiation + generic JSON-RPC notifications without "id"
+    r_init_2025 = client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 41, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+    )
+    assert r_init_2025.json()["result"]["protocolVersion"] == "2025-03-26"
+
+    r_generic_notif = client.post("/mcp", json={"jsonrpc": "2.0", "method": "cancelled"})
+    assert r_generic_notif.status_code == 202
+    assert r_generic_notif.content == b""
+
+    # Reject NaN/Inf/non-integer/string-bool arguments cleanly with -32602 without hitting SEC EDGAR
+    for bad_args in (
+        {"minAmountSoldUsd": "nan"},
+        {"minAmountSoldUsd": "inf"},
+        {"maxFilings": 1.5},
+        {"excludePooledFunds": "false"},
+    ):
+        r_bad = client.post(
+            "/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 50,
+                "method": "tools/call",
+                "params": {"name": "search_form_d_filings", "arguments": bad_args},
+            },
+        )
+        assert r_bad.status_code == 200
+        assert r_bad.json()["error"]["code"] == -32602, f"Expected -32602 for {bad_args}, got {r_bad.json()}"
+
+
+def test_mcp_stdio_end_to_end_and_stdout_purity() -> None:
+    import os
+    import subprocess
+
+    utf8_xml = SAMPLE_XML.replace("Veloce AI Labs Inc.", "Caf\u00e9 \u2014 Ti\u1ebfng Vi\u1ec7t AI")
+    messages = [
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}),
+        json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+        json.dumps({"jsonrpc": "2.0", "method": "cancelled"}),  # generic notification (no id -> zero stdout)
+        "",  # blank line ignored
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
+        json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}),
+        json.dumps({"jsonrpc": "2.0", "id": 4, "method": "resources/list"}),
+        json.dumps({"jsonrpc": "2.0", "id": 40, "method": "resources/templates/list"}),
+        json.dumps({"jsonrpc": "2.0", "id": 5, "method": "prompts/list"}),
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 6,
+                "method": "tools/call",
+                "params": {"name": "parse_form_d_xml", "arguments": {"xml": utf8_xml}},
+            },
+            ensure_ascii=False,
+        ),
+        "{not-valid-json",
+        json.dumps([]),
+        json.dumps({"jsonrpc": "2.0", "id": 7, "method": "unknown/method"}),
+    ]
+    stdin_bytes = ("\n".join(messages) + "\n").encode("utf-8")
+    env = {**os.environ, "PYTHONUTF8": "0"}
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "src", "--stdio"],
+        cwd=str(ACTOR_ROOT),
+        input=stdin_bytes,
+        env=env,
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    assert proc.returncode == 0, f"stdio exited with {proc.returncode}; stderr={proc.stderr!r}"
+
+    # Strict stdout purity: EVERY line emitted to stdout must be a valid JSON-RPC 2.0 frame,
+    # and notifications + blank lines must emit ZERO lines.
+    raw_lines = proc.stdout.decode("utf-8").splitlines()
+    assert len(raw_lines) == 10, f"Expected exactly 10 JSON-RPC response lines, got {len(raw_lines)}: {raw_lines!r}"
+
+    frames = [json.loads(line) for line in raw_lines]
+    for frame in frames:
+        assert isinstance(frame, dict)
+        assert frame.get("jsonrpc") == "2.0"
+
+    assert frames[0]["id"] == 1
+    assert frames[0]["result"]["protocolVersion"] == "2025-03-26"
+    assert frames[0]["result"]["serverInfo"]["name"] == "sec-edgar-form-d-mcp"
+
+    assert frames[1]["id"] == 2
+    assert frames[1]["result"] == {}
+
+    assert frames[2]["id"] == 3
+    tools = frames[2]["result"]["tools"]
+    assert {t["name"] for t in tools} == {"search_form_d_filings", "parse_form_d_xml"}
+    assert all(t["annotations"]["readOnlyHint"] is True for t in tools)
+
+    assert frames[3]["id"] == 4
+    assert frames[3]["result"] == {"resources": []}
+
+    assert frames[4]["id"] == 40
+    assert frames[4]["result"] == {"resourceTemplates": []}
+
+    assert frames[5]["id"] == 5
+    assert frames[5]["result"] == {"prompts": []}
+
+    assert frames[6]["id"] == 6
+    parsed_filing = json.loads(frames[6]["result"]["content"][0]["text"])
+    assert parsed_filing["entityName"] == "Caf\u00e9 \u2014 Ti\u1ebfng Vi\u1ec7t AI"
+
+    assert frames[7]["id"] is None
+    assert frames[7]["error"]["code"] == -32700
+
+    assert frames[8]["id"] is None
+    assert frames[8]["error"]["code"] == -32600
+
+    assert frames[9]["id"] == 7
+    assert frames[9]["error"]["code"] == -32601
+
+
+def test_glama_repo_files_and_schema() -> None:
+    repo_root = ACTOR_ROOT.parent
+    glama_json = json.loads((repo_root / "glama.json").read_text(encoding="utf-8"))
+    assert set(glama_json.keys()) == {"$schema", "maintainers"}
+    assert glama_json["$schema"] == "https://glama.ai/mcp/schemas/server.json"
+    assert glama_json["maintainers"] == ["dvqn-neyugn"]
+    assert "MIT License" in (repo_root / "LICENSE").read_text(encoding="utf-8")
+    dockerfile_glama = (ACTOR_ROOT / "Dockerfile.glama").read_text(encoding="utf-8")
+    assert "python:3.12-slim" in dockerfile_glama
+    assert '"--stdio"' in dockerfile_glama
+    assert "USER appuser" in dockerfile_glama
+    # Ensure Apify Dockerfile remains intact
+    dockerfile_apify = (ACTOR_ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "apify/actor-python:3.12" in dockerfile_apify
+

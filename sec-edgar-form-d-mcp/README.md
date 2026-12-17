@@ -1,4 +1,6 @@
 # SEC EDGAR Form D Startup Funding & Private Placement Intelligence (MCP + Batch)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-dvqn-neyugn-apify-mcp-actors-5839edda/badge.svg)](https://www.tensorblock.co/mcp/servers/github-dvqn-neyugn-apify-mcp-actors-5839edda)
+
 
 Extract clean, structured **US startup funding rounds and private placement disclosures (SEC Form D & Form D/A)** directly from official SEC EDGAR EFTS and `primary_doc.xml` feeds — with **zero proxies**, deterministic XML parsing, and built-in **Standby Model Context Protocol (MCP)** support for AI agents.
 

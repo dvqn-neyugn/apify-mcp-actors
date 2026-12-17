@@ -14,7 +14,8 @@ for _mod in [m for m in list(sys.modules) if m == "src" or m.startswith("src.")]
 sys.path.insert(0, str(ACTOR_ROOT))
 
 from src.edgar_client import SecEdgarClient, build_primary_xml_url, parse_form_d_xml
-from src.mcp_server import create_mcp_app
+from src.main import run_batch_actor
+from src.mcp_server import create_mcp_app, dispatch_mcp_message
 
 
 SAMPLE_XML = """<?xml version="1.0"?>
@@ -355,4 +356,137 @@ def test_glama_repo_files_and_schema() -> None:
     # Ensure Apify Dockerfile remains intact
     dockerfile_apify = (ACTOR_ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "apify/actor-python:3.12" in dockerfile_apify
+
+
+def test_empty_dates_dynamically_resolve_last_7_utc_days_and_schema_has_no_stale_prefill() -> None:
+    from datetime import datetime, timedelta, timezone
+
+    schema = json.loads((ACTOR_ROOT / ".actor" / "input_schema.json").read_text(encoding="utf-8"))
+    props = schema["properties"]
+    assert "prefill" not in props["startDate"], "startDate must not contain stale hardcoded prefill"
+    assert "prefill" not in props["endDate"], "endDate must not contain stale hardcoded prefill"
+    assert props["maxFilings"]["prefill"] == 10
+
+    captured_params: list[dict[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "search-index" in str(request.url):
+            captured_params.append(dict(request.url.params))
+            return httpx.Response(
+                200,
+                json={
+                    "hits": {
+                        "total": {"value": 1},
+                        "hits": [
+                            {
+                                "_id": "0001999999-26-000001:primary_doc.xml",
+                                "_source": {
+                                    "ciks": ["0001999999"],
+                                    "adsh": "0001999999-26-000001",
+                                    "file_date": "2026-12-17",
+                                },
+                            }
+                        ],
+                    }
+                },
+            )
+        return httpx.Response(200, text=SAMPLE_XML)
+
+    mock_client = SecEdgarClient(
+        user_agent="TestBot/1.0 (test@example.com)",
+        min_request_interval=0.0,
+        transport=httpx.MockTransport(handler),
+    )
+
+    today_utc = datetime.now(timezone.utc).date()
+    expected_start = (today_utc - timedelta(days=7)).isoformat()
+    expected_end = today_utc.isoformat()
+
+    # Empty string startDate / endDate via run_batch_actor must dynamically resolve to [today - 7d, today] UTC
+    res_empty = asyncio.run(
+        run_batch_actor(
+            {"startDate": "", "endDate": "", "maxFilings": 10},
+            client=mock_client,
+        )
+    )
+    assert res_empty["startDate"] == expected_start
+    assert res_empty["endDate"] == expected_end
+    assert captured_params[-1]["startdt"] == expected_start
+    assert captured_params[-1]["enddt"] == expected_end
+    assert res_empty["returnedCount"] == 1
+
+    # Whitespace-only strings and None must also resolve identically
+    res_ws = asyncio.run(
+        mock_client.search_and_parse_form_d(start_date="   ", end_date=None, max_filings=1)
+    )
+    assert res_ws["startDate"] == expected_start
+    assert res_ws["endDate"] == expected_end
+    assert captured_params[-1]["startdt"] == expected_start
+    assert captured_params[-1]["enddt"] == expected_end
+
+    # Explicit historical endDate with blank startDate must anchor 7 days before endDate (never inverted!)
+    res_hist = asyncio.run(
+        mock_client.search_and_parse_form_d(start_date="", end_date="2026-01-15", max_filings=1)
+    )
+    assert res_hist["startDate"] == "2026-01-08"
+    assert res_hist["endDate"] == "2026-01-15"
+    assert captured_params[-1]["startdt"] == "2026-01-08"
+    assert captured_params[-1]["enddt"] == "2026-01-15"
+
+    # Empty/null numeric batch fields must fall back cleanly instead of crashing
+    for edge_payload in (
+        {"startDate": "", "endDate": "", "maxFilings": None, "maxResults": None},
+        {"startDate": "", "endDate": "", "maxFilings": "", "minAmountSoldUsd": ""},
+    ):
+        edge_res = asyncio.run(run_batch_actor(edge_payload, client=mock_client))
+        assert edge_res["startDate"] == expected_start
+        assert edge_res["endDate"] == expected_end
+        assert edge_res["returnedCount"] == 1
+
+    # MCP tools/call with explicit JSON nulls on optional params must not leak literal "None" or error out
+    mcp_resp, mcp_status = asyncio.run(
+        dispatch_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 99,
+                "method": "tools/call",
+                "params": {
+                    "name": "search_form_d_filings",
+                    "arguments": {
+                        "startDate": "",
+                        "endDate": "",
+                        "query": None,
+                        "maxFilings": None,
+                        "minAmountSoldUsd": None,
+                        "excludePooledFunds": None,
+                    },
+                },
+            },
+            edgar=mock_client,
+        )
+    )
+    assert mcp_status == 200
+    assert mcp_resp is not None and "error" not in mcp_resp
+    assert "q" not in captured_params[-1], f"query=None must not send q='None': {captured_params[-1]}"
+
+    xml_resp, xml_status = asyncio.run(
+        dispatch_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 100,
+                "method": "tools/call",
+                "params": {
+                    "name": "parse_form_d_xml",
+                    "arguments": {"xml": SAMPLE_XML, "accessionNumber": None, "fileDate": None},
+                },
+            },
+            edgar=mock_client,
+        )
+    )
+    assert xml_status == 200
+    parsed_xml = json.loads(xml_resp["result"]["content"][0]["text"])
+    assert parsed_xml["accessionNumber"] == ""
+    assert parsed_xml["fileDate"] == ""
+
+
 

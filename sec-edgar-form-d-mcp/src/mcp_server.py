@@ -235,9 +235,9 @@ async def dispatch_mcp_message(
 
         if tool_name == "search_form_d_filings":
             try:
-                raw_max = args.get("maxFilings", 5)
-                raw_min = args.get("minAmountSoldUsd", 0.0)
-                raw_exclude = args.get("excludePooledFunds", False)
+                raw_max = 5 if args.get("maxFilings") is None else args.get("maxFilings")
+                raw_min = 0.0 if args.get("minAmountSoldUsd") is None else args.get("minAmountSoldUsd")
+                raw_exclude = False if args.get("excludePooledFunds") is None else args.get("excludePooledFunds")
                 if isinstance(raw_max, bool) or isinstance(raw_min, bool):
                     raise ValueError("Boolean is not a valid numeric argument")
                 if not isinstance(raw_exclude, bool):
@@ -264,10 +264,11 @@ async def dispatch_mcp_message(
                 )
 
             try:
+                raw_query = args.get("query")
                 data = await edgar.search_and_parse_form_d(
                     start_date=args.get("startDate"),
                     end_date=args.get("endDate"),
-                    query=str(args.get("query", "")),
+                    query="" if raw_query is None else str(raw_query),
                     max_filings=max_f,
                     min_amount_sold_usd=min_sold,
                     exclude_pooled_funds=raw_exclude,
@@ -305,10 +306,12 @@ async def dispatch_mcp_message(
                     200,
                 )
             try:
+                raw_acc = args.get("accessionNumber")
+                raw_fdate = args.get("fileDate")
                 parsed = parse_form_d_xml(
                     xml_raw,
-                    accession_number=str(args.get("accessionNumber", "")),
-                    file_date=str(args.get("fileDate", "")),
+                    accession_number="" if raw_acc is None else str(raw_acc),
+                    file_date="" if raw_fdate is None else str(raw_fdate),
                 )
             except ET.ParseError as exc:
                 return (

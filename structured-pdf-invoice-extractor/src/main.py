@@ -47,7 +47,8 @@ async def process_invoices(
     push_fn: Any = None,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> list[dict[str, Any]]:
-    tolerance = float(actor_input.get("tolerance", 0.02))
+    raw_tol = actor_input.get("tolerance")
+    tolerance = 0.02 if (raw_tol is None or (isinstance(raw_tol, str) and not raw_tol.strip())) else float(raw_tol)
     results: list[dict[str, Any]] = []
     limit_reached = False
 

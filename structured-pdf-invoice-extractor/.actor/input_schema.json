@@ -22,9 +22,15 @@
     "inlineHtmlDocuments": {
       "title": "Inline HTML Invoices",
       "type": "array",
-      "description": "List of objects { filename, html } for email/web HTML receipts and invoices.",
+      "description": "List of objects { filename, html } for email/web HTML receipts and invoices. Prefilled with a realistic sample invoice in the Console UI for 1-click testing (API default remains empty []).",
       "editor": "json",
-      "default": []
+      "default": [],
+      "prefill": [
+        {
+          "filename": "acme-cloud-invoice-sample.html",
+          "html": "<!doctype html><html><body><h1>Acme Cloud Services Inc.</h1><p>Invoice Number: INV-2026-8842</p><p>Issue Date: 2026-12-10</p><p>Due Date: 2026-12-24</p><p>Bill To: Northwind Labs LLC</p><table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody><tr><td>Managed Cloud API Infrastructure</td><td>1</td><td>$650.00</td><td>$650.00</td></tr><tr><td>Automated Data Pipeline Support</td><td>2</td><td>$175.00</td><td>$350.00</td></tr></tbody></table><p>Subtotal: $1,000.00</p><p>Tax (10.4%): $104.00</p><p>Grand Total: $1,104.00</p></body></html>"
+        }
+      ]
     },
     "tolerance": {
       "title": "Arithmetic Reconciliation Tolerance",

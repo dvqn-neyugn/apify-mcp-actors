@@ -7,16 +7,16 @@
     "startDate": {
       "title": "Start Date (YYYY-MM-DD)",
       "type": "string",
-      "description": "Start filing date (inclusive), e.g. 2026-12-01.",
+      "description": "Optional start filing date (inclusive, YYYY-MM-DD). Leave blank to automatically query the last 7 UTC days dynamically.",
       "editor": "textfield",
-      "prefill": "2026-12-01"
+      "default": ""
     },
     "endDate": {
       "title": "End Date (YYYY-MM-DD)",
       "type": "string",
-      "description": "End filing date (inclusive), e.g. 2026-12-08.",
+      "description": "Optional end filing date (inclusive, YYYY-MM-DD). Leave blank to automatically default to today (UTC) dynamically.",
       "editor": "textfield",
-      "prefill": "2026-12-08"
+      "default": ""
     },
     "query": {
       "title": "Keyword / Company / Industry Query",
@@ -36,8 +36,9 @@
     "maxFilings": {
       "title": "Max Filings to Parse",
       "type": "integer",
-      "description": "Maximum number of XML filings to fetch and parse (1-200).",
+      "description": "Maximum number of XML filings to fetch and parse (1-200). Prefilled to 10 for a fast ~5s 1-click test run.",
       "default": 25,
+      "prefill": 10,
       "minimum": 1,
       "maximum": 200
     },

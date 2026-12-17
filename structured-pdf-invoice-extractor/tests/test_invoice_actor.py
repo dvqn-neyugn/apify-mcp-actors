@@ -231,3 +231,76 @@ def test_invoice_number_heading_does_not_match_word_invoice() -> None:
     no_num = extract_invoice_from_html("<html><body><h1>Invoice</h1><p>Total: $10.00</p></body></html>")
     assert no_num["invoiceNumber"] is None
 
+
+def test_input_schema_prefill_extracts_balanced_sample_invoice_and_keeps_empty_defaults() -> None:
+    schema = json.loads((ACTOR_ROOT / ".actor" / "input_schema.json").read_text(encoding="utf-8"))
+    props = schema["properties"]
+
+    # Programmatic API callers sending only one input field must never accidentally process a sample invoice
+    assert props["documentUrls"]["default"] == []
+    assert props["inlineBase64Pdfs"]["default"] == []
+    assert props["inlineHtmlDocuments"]["default"] == []
+
+    prefill = props["inlineHtmlDocuments"].get("prefill")
+    assert isinstance(prefill, list) and len(prefill) == 1
+    assert prefill[0]["filename"] == "acme-cloud-invoice-sample.html"
+
+    charged: list[tuple[str, int]] = []
+
+    async def fake_charge(event_name: str, count: int) -> None:
+        charged.append((event_name, count))
+
+    results = asyncio.run(
+        process_invoices({"inlineHtmlDocuments": prefill}, charge_fn=fake_charge)
+    )
+    assert len(results) == 1
+    rec = results[0]
+    assert rec["status"] == "ok"
+    assert rec["source"] == "acme-cloud-invoice-sample.html"
+    assert rec["documentType"] == "html"
+    assert rec["vendorName"] == "Acme Cloud Services Inc."
+    assert rec["billTo"] == "Northwind Labs LLC"
+    assert rec["invoiceNumber"] == "INV-2026-8842"
+    assert rec["currency"] == "USD"
+    assert len(rec["lineItems"]) == 2
+    assert rec["subtotal"] == 1000.0
+    assert rec["taxAmount"] == 104.0
+    assert rec["grandTotal"] == 1104.0
+    assert rec["reconciliation"]["isBalanced"] is True
+    assert rec["reconciliation"]["lineItemsMatchSubtotal"] is True
+    assert rec["reconciliation"]["totalsMatch"] is True
+    assert rec["reconciliation"]["discrepancyAmount"] == 0.0
+    assert rec["reconciliation"]["warnings"] == []
+    assert charged == [("actor-start", 1), ("invoice-extracted", 1)]
+
+    # Calling process_invoices with schema defaults (empty input) processes 0 invoices
+    empty_results = asyncio.run(process_invoices({}))
+    assert empty_results == []
+
+    # Simulate Apify API schema-default merging when caller sends ONLY documentUrls:
+    # prefill must NEVER be injected, and only the supplied documentUrls invoice is processed.
+    import httpx
+
+    api_defaults = {k: v["default"] for k, v in props.items() if "default" in v}
+    api_call_input = {**api_defaults, "documentUrls": ["https://invoices.example.com/only-this.html"]}
+    assert api_call_input["inlineHtmlDocuments"] == []
+
+    def url_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text="<html><body><h1>API Vendor LLC</h1><p>Invoice Number: INV-API-0001</p><p>Subtotal: $100.00</p><p>Tax: $0.00</p><p>Grand Total: $100.00</p></body></html>",
+        )
+
+    url_results = asyncio.run(process_invoices(api_call_input, transport=httpx.MockTransport(url_handler)))
+    assert len(url_results) == 1
+    assert url_results[0]["invoiceNumber"] == "INV-API-0001"
+    assert url_results[0]["source"] == "https://invoices.example.com/only-this.html"
+
+    # Explicit None or empty-string tolerance must fall back to 0.02 instead of crashing
+    for raw_tol in (None, ""):
+        tol_res = asyncio.run(process_invoices({"tolerance": raw_tol, "inlineHtmlDocuments": prefill}))
+        assert len(tol_res) == 1 and tol_res[0]["reconciliation"]["tolerance"] == 0.02
+
+
+

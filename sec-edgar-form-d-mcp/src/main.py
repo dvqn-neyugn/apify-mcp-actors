@@ -14,20 +14,36 @@ from .edgar_client import DEFAULT_SEC_USER_AGENT, SecEdgarClient
 from .mcp_server import create_mcp_app, dispatch_mcp_message, parse_error_response
 
 
-async def run_batch_actor(actor_input: dict[str, Any], charge_fn: Any = None, push_fn: Any = None) -> dict[str, Any]:
-    client = SecEdgarClient(user_agent=str(actor_input.get("secUserAgent") or DEFAULT_SEC_USER_AGENT))
+async def run_batch_actor(
+    actor_input: dict[str, Any],
+    charge_fn: Any = None,
+    push_fn: Any = None,
+    client: SecEdgarClient | None = None,
+) -> dict[str, Any]:
+    edgar_client = client or SecEdgarClient(user_agent=str(actor_input.get("secUserAgent") or DEFAULT_SEC_USER_AGENT))
     if charge_fn:
         start_charge = await charge_fn("actor-start", 1)
         if getattr(start_charge, "event_charge_limit_reached", False):
             return {"totalMatchingInEdgar": 0, "returnedCount": 0, "filings": [], "errors": []}
 
-    result = await client.search_and_parse_form_d(
+    def _is_unset(val: Any) -> bool:
+        return val is None or (isinstance(val, str) and not val.strip())
+
+    raw_max = actor_input.get("maxFilings")
+    if _is_unset(raw_max):
+        raw_max = actor_input.get("maxResults")
+    max_filings = 10 if _is_unset(raw_max) else int(raw_max)
+
+    raw_min = actor_input.get("minAmountSoldUsd")
+    min_sold = 0.0 if _is_unset(raw_min) else float(raw_min)
+
+    result = await edgar_client.search_and_parse_form_d(
         start_date=actor_input.get("startDate"),
         end_date=actor_input.get("endDate"),
-        query=str(actor_input.get("query", "")),
+        query=str(actor_input.get("query") or ""),
         forms=actor_input.get("forms") or ["D", "D/A"],
-        max_filings=int(actor_input.get("maxFilings", actor_input.get("maxResults", 10))),
-        min_amount_sold_usd=float(actor_input.get("minAmountSoldUsd", 0.0)),
+        max_filings=max_filings,
+        min_amount_sold_usd=min_sold,
         exclude_pooled_funds=bool(actor_input.get("excludePooledFunds", False)),
     )
 

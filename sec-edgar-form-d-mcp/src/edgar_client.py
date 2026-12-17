@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 import xml.etree.ElementTree as ET
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 import httpx
@@ -223,9 +223,19 @@ class SecEdgarClient:
         min_amount_sold_usd: float = 0.0,
         exclude_pooled_funds: bool = False,
     ) -> dict[str, Any]:
-        today = date.today()
-        resolved_end = end_date or today.isoformat()
-        resolved_start = start_date or (today - timedelta(days=7)).isoformat()
+        today = datetime.now(timezone.utc).date()
+        cleaned_start = start_date.strip() if isinstance(start_date, str) else ""
+        cleaned_end = end_date.strip() if isinstance(end_date, str) else ""
+        if cleaned_end:
+            resolved_end = cleaned_end
+            try:
+                end_anchor = date.fromisoformat(cleaned_end)
+            except ValueError:
+                end_anchor = today
+        else:
+            resolved_end = today.isoformat()
+            end_anchor = today
+        resolved_start = cleaned_start or (end_anchor - timedelta(days=7)).isoformat()
         resolved_forms = forms or ["D", "D/A"]
         limit = max(1, min(int(max_filings), 200))
 

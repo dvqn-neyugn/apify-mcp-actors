@@ -1,6 +1,12 @@
 # Domain Intelligence, DNS/TLS Security, Tech Stack & AI-Visibility (GEO) Auditor
 
-All-in-one **zero-proxy** domain enrichment, security posture, and AI-search readiness (GEO) Actor. Audit any list of domains or URLs in a single fast concurrent pass — ideal for B2B lead enrichment, agency prospect audits, and pre-launch checks.
+All-in-one **zero-proxy** domain enrichment, security posture, and AI-search readiness (GEO) Actor. Audit any list of domains or URLs in a single fast concurrent pass — ideal for B2B lead enrichment, agency prospect audits, and pre-launch compliance checks.
+
+- **1-Click Sample Run (`$0.017`):** Press **Start** in the Apify Console to audit the 2 prefilled sample domains (`example.com`, `cloudflare.com`) immediately (`$0.008`/domain + `$0.001` run start).
+- **Zero Residential Proxy Fees:** Uses Cloudflare DNS-over-HTTPS (with `dnspython` fallback), direct TLS certificate handshakes, and lightweight HTTP probes at `256 MB` RAM.
+- **Deterministic Structured Output & Fair Billing:** Repeatable JSON schema with 0–100 security & AI-GEO scores and soft-404 HTML filtering. Unreachable or errored domains incur **`$0` audit fee**.
+
+---
 
 ## 1-Click Quick Start
 
@@ -19,11 +25,11 @@ Click **Start** in the Apify Console to audit the prefilled sample domains (`exa
 ```
 
 ## What Each Audit Extracts
-- **DNS & Email Authentication (Cloudflare DoH):** `A`, `AAAA`, `MX`, `NS`, `SPF`, and `DMARC` policy (`reject` / `quarantine` / `none`).
-- **Live TLS Certificate Telemetry:** Issuer, negotiated TLS protocol (`TLSv1.3`), expiry timestamp, and `daysUntilExpiry`.
-- **HTTP Security Headers (`0–100` Score):** HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
-- **Tech Stack Fingerprinting:** Cloudflare, Vercel, Netlify, AWS CloudFront, Fastly, Next.js, Nuxt, Shopify, WordPress, Webflow, Stripe, Supabase, PostHog, Plausible, GA/GTM.
-- **AI-Visibility / GEO Signals (`aiReadinessScore`):** `robots.txt` per-AI-bot policy (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`), `sitemap.xml` (filtering HTML soft-404s), `/llms.txt` detection, JSON-LD `@type` schemas, and OpenGraph tags.
+- **DNS & Email Authentication (Cloudflare DoH + `dnspython` fallback):** `A`, `AAAA`, `MX`, `NS`, `SPF`, and `DMARC` policy (`reject` / `quarantine` / `none`).
+- **Live TLS Certificate Telemetry:** Issuer, subject common name, negotiated TLS protocol (`TLSv1.3`), expiry timestamp, and `daysUntilExpiry`.
+- **HTTP Security Headers (`0–100` Score):** Checks 6 core headers — `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Tech Stack Fingerprinting:** Detects Cloudflare, Vercel, Netlify, AWS CloudFront, Fastly, Nginx, GitHub Pages, Next.js, Nuxt, WordPress, Shopify, Webflow, Astro, Stripe, Supabase, Google Analytics / GTM, Plausible Analytics, and PostHog.
+- **AI-Visibility / GEO Signals (`aiReadinessScore` `0–100`):** Evaluates `robots.txt` (+15) with per-AI-bot policy (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`), `sitemap.xml` (+20), `/llms.txt` (+25, with byte size), meta description (+15), OpenGraph tags (+10), and JSON-LD `@type` schemas (+15) — filtering out soft-404 HTML pages masquerading as `robots.txt`, `sitemap.xml`, or `llms.txt`.
 
 ## Sample JSON Output
 ```json
@@ -93,10 +99,28 @@ Click **Start** in the Apify Console to audit the prefilled sample domains (`exa
 | Event | Price (USD) | Description |
 |---|---:|---|
 | `actor-start` | `$0.001` | Flat start fee per Actor run |
-| `domain-audited` | `$0.008` | Per domain successfully enriched (unreachable/error domains are NOT billed) |
+| `domain-audited` | `$0.008` | Per domain successfully enriched (`status: "ok"`; unreachable/error domains are NOT billed) |
 
-## API & n8n / CRM Enrichment Integration
-Call synchronously from n8n (**HTTP Request** node), Zapier, or any CRM webhook to enrich corporate lead domains on arrival:
+## Claude Desktop, Cursor & n8n Setup
+
+### 1. Claude Desktop & Cursor (via Apify Official MCP Server)
+Connect this Actor as an MCP tool in **Claude Desktop** (**Settings → Connectors → Add custom connector** with `https://mcp.apify.com?tools=neyugn/domain-intel-geo-auditor`) or add to `claude_desktop_config.json` / `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "apify-domain-auditor": {
+      "url": "https://mcp.apify.com?tools=neyugn/domain-intel-geo-auditor",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+### 2. n8n / CRM Enrichment Webhook (HTTP Request Node — Synchronous Batch API)
+In n8n, add an **HTTP Request** node (`POST`, Header Auth `Authorization: Bearer <APIFY_TOKEN>`, Body: JSON) to enrich incoming prospect domains synchronously, or test directly with `curl`:
 
 ```bash
 curl -X POST "https://api.apify.com/v2/acts/neyugn~domain-intel-geo-auditor/run-sync-get-dataset-items" \
@@ -110,4 +134,4 @@ curl -X POST "https://api.apify.com/v2/acts/neyugn~domain-intel-geo-auditor/run-
 ```
 
 ## Security & Permissions
-Built for Apify's least-privilege **Limited permissions** model using Cloudflare DNS-over-HTTPS and standard TLS/HTTP probes. Zero residential proxies required.
+Built for Apify's least-privilege **Limited permissions** model using Cloudflare DNS-over-HTTPS and standard TLS/HTTP probes. Input validation strictly blocks non-HTTP(S) schemes, raw IP addresses, `localhost`, and `.localhost`/`.local`/`.internal`/`.arpa` hostnames. Zero residential proxies required. Source code is open-source under the MIT License at [github.com/dvqn-neyugn/apify-mcp-actors](https://github.com/dvqn-neyugn/apify-mcp-actors).
